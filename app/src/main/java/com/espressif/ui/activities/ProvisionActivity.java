@@ -35,6 +35,7 @@ import com.espressif.ui.Utils;
 import com.espressif.EspApplication;
 import com.espressif.cloudapi.ApiManager;
 import com.espressif.cloudapi.ApiResponseListener;
+import com.espressif.cloudapi.CloudNetworkRouter;
 import com.espressif.local_control.EspLocalDevice;
 import com.espressif.matter.ControllerLoginActivity;
 import com.espressif.matter.GroupSelectionActivity;
@@ -351,8 +352,16 @@ public class ProvisionActivity extends AppCompatActivity {
     private void checkDeviceCapabilities() {
 
         ESPDevice espDevice = provisionManager.getEspDevice();
-//        if (espDevice != null && espDevice.getTransportType().equals(ESPConstants.TransportType.TRANSPORT_BLE)) {
+        /* Challenge-response user-node mapping is used for BLE and SoftAP devices alike. Over SoftAP the
+         * phone is on the device's Wi-Fi during the mapping, so ApiClient sends the cloud requests over
+         * another network that has internet (see CloudNetworkRouter). The on-network flow sets its own
+         * flag and does not use the ESPDevice. */
+        if (espDevice != null && !isOnNetworkFlow) {
             String versionInfo = espDevice.getVersionInfo();
+            if (TextUtils.isEmpty(versionInfo)) {
+                Log.w(TAG, "Version info not available, using traditional user-node mapping");
+                return;
+            }
             ArrayList<String> rmakerExtraCaps = new ArrayList<>();
 
             try {
@@ -369,13 +378,14 @@ public class ProvisionActivity extends AppCompatActivity {
                     }
                 }
                 isChallengeResponseFlow = rmakerExtraCaps.contains(AppConstants.CAPABILITY_CHALLENGE_RESP);
+                Log.d(TAG, "Transport: " + espDevice.getTransportType() + ", challenge response: " + isChallengeResponseFlow);
 
             } catch (JSONException e) {
                 e.printStackTrace();
                 Log.e(TAG, "Version Info JSON not available.");
                 finish();
             }
-//        }
+        }
     }
 
     private void doStep1() {
@@ -833,7 +843,7 @@ public class ProvisionActivity extends AppCompatActivity {
 
                                             @Override
                                             public void onNetworkFailure(Exception e) {
-                                                showMappingError();
+                                                showMappingError(true);
                                             }
                                         });
                                     } else {
@@ -865,7 +875,7 @@ public class ProvisionActivity extends AppCompatActivity {
 
             @Override
             public void onNetworkFailure(Exception e) {
-                showMappingError();
+                showMappingError(true);
             }
         });
     }
@@ -1069,6 +1079,20 @@ public class ProvisionActivity extends AppCompatActivity {
     }
 
     private void showMappingError() {
+        showMappingError(false);
+    }
+
+    /**
+     * @param isNetworkFailure true when a cloud request of the challenge-response mapping got no response
+     */
+    private void showMappingError(boolean isNetworkFailure) {
+        /* Over SoftAP the phone is on the device's Wi-Fi, which has no internet. Without another
+         * internet connection such as mobile data the cloud cannot be reached, so say that instead of
+         * the generic message. */
+        final boolean noInternetOnDeviceWifi = isNetworkFailure && CloudNetworkRouter.isCloudUnreachable(this);
+        if (noInternetOnDeviceWifi) {
+            Log.e(TAG, "Node association failed: no internet while connected to the device's Wi-Fi");
+        }
         runOnUiThread(() -> {
             tick1.setImageResource(R.drawable.ic_error);
             tick1.setVisibility(View.VISIBLE);
@@ -1076,7 +1100,9 @@ public class ProvisionActivity extends AppCompatActivity {
             tvErrAtStep1.setVisibility(View.VISIBLE);
             tvErrAtStep1.setText(R.string.error_node_association);
             tvProvError.setVisibility(View.VISIBLE);
-            tvProvError.setText(R.string.error_node_association_msg);
+            tvProvError.setText(noInternetOnDeviceWifi
+                    ? R.string.error_no_internet_on_device_wifi
+                    : R.string.error_node_association_msg);
             hideLoading();
         });
     }
