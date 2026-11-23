@@ -732,4 +732,87 @@
     <string name="camera_toast_webrtc_start_failed">Failed to start WebRTC: %1$s</string>
     <string name="camera_toast_start_failed">Failed to start: %1$s</string>
 
+    <!-- Multi-device BLE provisioning -->
+    <string name="title_activity_multi_device_provision">Provisioning Devices</string>
+    <plurals name="multi_prov_selected_count">
+        <item quantity="one">%d device selected</item>
+        <item quantity="other">%d devices selected</item>
+    </plurals>
+    <plurals name="btn_provision_selected_devices">
+        <item quantity="one">Provision %d device</item>
+        <item quantity="other">Provision %d devices</item>
+    </plurals>
+    <!-- Spoken label of a scanned device's arrow, which sets up that device alone. -->
+    <string name="ble_device_provision_one">Provision %1$s</string>
+    <string name="btn_select_all">Select all</string>
+    <string name="btn_deselect_all">Deselect all</string>
+    <string name="multi_prov_session_expired">The device setup screen was closed. Devices that were added are in your device list.</string>
+    <plurals name="multi_prov_wifi_hint">
+        <item quantity="one">This network will be used for %d device.</item>
+        <item quantity="other">This network will be used for all %d selected devices.</item>
+    </plurals>
+    <string name="multi_prov_source_disconnected">%1$s disconnected. It will be connected again when provisioning starts.</string>
+    <plurals name="multi_prov_header_checking">
+        <item quantity="one">Checking %d device</item>
+        <item quantity="other">Checking %d devices</item>
+    </plurals>
+    <plurals name="multi_prov_header">
+        <item quantity="one">Setting up %1$d device on %2$s</item>
+        <item quantity="other">Setting up %1$d devices on %2$s</item>
+    </plurals>
+    <string name="multi_prov_summary_checking">Looking for a device to read the Wi-Fi networks from</string>
+    <string name="multi_prov_summary_running">%1$d of %2$d devices added</string>
+    <string name="multi_prov_summary_cancelling">Cancelling after the current device…</string>
+    <string name="multi_prov_summary_done">Finished: %1$d of %2$d devices added</string>
+    <string name="multi_prov_summary_none">None of the selected devices could be set up</string>
+    <string name="multi_prov_stage_queued">Waiting</string>
+    <string name="multi_prov_stage_connecting">Connecting…</string>
+    <string name="multi_prov_stage_ready">Ready, choose the Wi-Fi network</string>
+    <string name="multi_prov_stage_waiting_for_pop">Waiting for PoP</string>
+    <string name="multi_prov_stage_securing">Creating secure session…</string>
+    <string name="multi_prov_stage_associating">Associating with your account…</string>
+    <string name="multi_prov_stage_waiting_for_password">Waiting for your answer</string>
+    <string name="multi_prov_stage_success">Added</string>
+    <!-- An added device's status; %1$s is its name from its node details, e.g. "Light Added". -->
+    <string name="multi_prov_stage_success_named">%1$s Added</string>
+    <string name="multi_prov_issue_connection_failed">Could not connect. Make sure it is powered on and nearby.</string>
+    <string name="multi_prov_issue_timed_out">Device stopped responding</string>
+    <string name="multi_prov_issue_wifi_failed">Could not join the Wi-Fi network</string>
+    <string name="multi_prov_issue_unexpected">Setup failed</string>
+    <string name="multi_prov_issue_bluetooth_off">Bluetooth is off</string>
+    <string name="multi_prov_issue_association_pending">Waiting for the cloud to confirm</string>
+    <string name="multi_prov_issue_wifi_unconfirmed">Added, but its Wi-Fi connection was not confirmed</string>
+    <string name="multi_prov_issue_node_offline">Added, but the device is not online yet</string>
+    <string name="multi_prov_issue_time_zone_failed">Added, but setting the time zone failed</string>
+    <string name="multi_prov_issue_added_without_wifi">Added to your account, but not connected to Wi-Fi</string>
+    <!-- %1$s is the reason, as on the single-device screen, e.g. "Network not found." -->
+    <string name="multi_prov_issue_added_without_wifi_reason">Added to your account, but not connected to Wi-Fi: %1$s</string>
+    <string name="multi_prov_issue_add_node_failed">Could not be added to your account. Reset the device and set it up again.</string>
+    <string name="multi_prov_issue_skipped">Skipped</string>
+    <!-- Nobody entered the device's PoP in time, so the run went on without it. -->
+    <string name="multi_prov_issue_pop_unanswered">Skipped: no PIN entered in time</string>
+    <string name="multi_prov_issue_stopped">Not set up</string>
+    <string name="multi_prov_issue_needs_claiming">Needs claiming: set it up on its own</string>
+    <string name="multi_prov_issue_thread_only">Thread device: set it up on its own</string>
+    <string name="multi_prov_issue_ble_only">Bluetooth-only device: set it up on its own</string>
+    <string name="multi_prov_pop_message">Enter the proof of possession PIN for %1$s</string>
+    <string name="multi_prov_pop_rejected">Incorrect PIN for %1$s. Check its label or QR code.</string>
+    <string name="multi_prov_wifi_password_title">Wi-Fi password not accepted</string>
+    <string name="multi_prov_wifi_password_message">%1$s could not join %2$s with this password. Enter it again; it will be used for the remaining devices too.</string>
+    <string name="btn_skip_device">Skip device</string>
+    <string name="btn_retry">Retry</string>
+    <plurals name="btn_retry_devices">
+        <item quantity="one">Retry %d device</item>
+        <item quantity="other">Retry %d devices</item>
+    </plurals>
+    <string name="multi_prov_cancel_title">Cancel provisioning?</string>
+    <string name="multi_prov_cancel_message">Devices that are not set up yet will be skipped. You can retry them afterwards.</string>
+    <string name="multi_prov_cancel_after_title">Cancel after %1$s?</string>
+    <string name="multi_prov_cancel_after_message">%1$s is being added now and will finish first. The remaining devices will not be set up.</string>
+    <string name="btn_cancel_after_device">Cancel after this device</string>
+    <string name="multi_prov_cancel_nothing_message">No device has been set up yet.</string>
+    <string name="btn_cancel_provisioning">Cancel provisioning</string>
+    <string name="btn_cancel_all">Cancel all</string>
+    <string name="btn_continue">Continue</string>
+
 </resources>

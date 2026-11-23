@@ -719,4 +719,79 @@
     <string name="camera_toast_webrtc_start_failed">启动 WebRTC 失败：%1$s</string>
     <string name="camera_toast_start_failed">启动失败：%1$s</string>
 
+    <!-- Multi-device BLE provisioning -->
+    <string name="title_activity_multi_device_provision">正在配置设备</string>
+    <plurals name="multi_prov_selected_count">
+        <item quantity="other">已选择 %d 台设备</item>
+    </plurals>
+    <plurals name="btn_provision_selected_devices">
+        <item quantity="other">配置 %d 台设备</item>
+    </plurals>
+    <!-- Spoken label of a scanned device's arrow, which sets up that device alone. -->
+    <string name="ble_device_provision_one">配置 %1$s</string>
+    <string name="btn_select_all">全选</string>
+    <string name="btn_deselect_all">取消全选</string>
+    <string name="multi_prov_session_expired">设备配置页面已关闭。已添加的设备显示在设备列表中。</string>
+    <plurals name="multi_prov_wifi_hint">
+        <item quantity="other">此网络将用于所选的全部 %d 台设备。</item>
+    </plurals>
+    <string name="multi_prov_source_disconnected">%1$s 已断开连接。开始配置时将重新连接。</string>
+    <plurals name="multi_prov_header_checking">
+        <item quantity="other">正在检查 %d 台设备</item>
+    </plurals>
+    <plurals name="multi_prov_header">
+        <item quantity="other">正在将 %1$d 台设备连接到 %2$s</item>
+    </plurals>
+    <string name="multi_prov_summary_checking">正在查找可读取 Wi-Fi 网络列表的设备</string>
+    <string name="multi_prov_summary_running">已添加 %1$d/%2$d 台设备</string>
+    <string name="multi_prov_summary_cancelling">当前设备完成后将取消…</string>
+    <string name="multi_prov_summary_done">已完成：已添加 %1$d/%2$d 台设备</string>
+    <string name="multi_prov_summary_none">所选设备均未能配置</string>
+    <string name="multi_prov_stage_queued">等待中</string>
+    <string name="multi_prov_stage_connecting">正在连接…</string>
+    <string name="multi_prov_stage_ready">已就绪，请选择 Wi-Fi 网络</string>
+    <string name="multi_prov_stage_waiting_for_pop">等待输入 PoP</string>
+    <string name="multi_prov_stage_securing">正在建立安全会话…</string>
+    <string name="multi_prov_stage_associating">正在关联到您的账号…</string>
+    <string name="multi_prov_stage_waiting_for_password">等待您的回复</string>
+    <string name="multi_prov_stage_success">已添加</string>
+    <!-- An added device's status; %1$s is its name from its node details, e.g. "Light Added". -->
+    <string name="multi_prov_stage_success_named">%1$s 已添加</string>
+    <string name="multi_prov_issue_connection_failed">无法连接。请确保设备已通电并在附近。</string>
+    <string name="multi_prov_issue_timed_out">设备无响应</string>
+    <string name="multi_prov_issue_wifi_failed">无法加入 Wi-Fi 网络</string>
+    <string name="multi_prov_issue_unexpected">配置失败</string>
+    <string name="multi_prov_issue_bluetooth_off">蓝牙已关闭</string>
+    <string name="multi_prov_issue_association_pending">等待云端确认</string>
+    <string name="multi_prov_issue_wifi_unconfirmed">已添加，但未确认其 Wi-Fi 连接</string>
+    <string name="multi_prov_issue_node_offline">已添加，但设备尚未上线</string>
+    <string name="multi_prov_issue_time_zone_failed">已添加，但设置时区失败</string>
+    <string name="multi_prov_issue_added_without_wifi">已添加到您的账号，但未连接到 Wi-Fi</string>
+    <string name="multi_prov_issue_added_without_wifi_reason">已添加到您的账号，但未连接到 Wi-Fi：%1$s</string>
+    <string name="multi_prov_issue_add_node_failed">无法添加到您的账号。请重置设备后重新配置。</string>
+    <string name="multi_prov_issue_skipped">已跳过</string>
+    <string name="multi_prov_issue_pop_unanswered">已跳过：未及时输入 PoP 码</string>
+    <string name="multi_prov_issue_stopped">未配置</string>
+    <string name="multi_prov_issue_needs_claiming">需要认领，请单独配置</string>
+    <string name="multi_prov_issue_thread_only">Thread 设备，请单独配置</string>
+    <string name="multi_prov_issue_ble_only">仅蓝牙设备，请单独配置</string>
+    <string name="multi_prov_pop_message">请输入 %1$s 的 PoP 码</string>
+    <string name="multi_prov_pop_rejected">%1$s 的 PoP 码不正确。请检查设备标签或二维码。</string>
+    <string name="multi_prov_wifi_password_title">Wi-Fi 密码不正确</string>
+    <string name="multi_prov_wifi_password_message">%1$s 无法使用此密码加入 %2$s。请重新输入，该密码也将用于其余设备。</string>
+    <string name="btn_skip_device">跳过此设备</string>
+    <string name="btn_retry">重试</string>
+    <plurals name="btn_retry_devices">
+        <item quantity="other">重试 %d 台设备</item>
+    </plurals>
+    <string name="multi_prov_cancel_title">取消配置？</string>
+    <string name="multi_prov_cancel_message">尚未配置的设备将被跳过，之后可以重试。</string>
+    <string name="multi_prov_cancel_after_title">在 %1$s 完成后取消？</string>
+    <string name="multi_prov_cancel_after_message">%1$s 正在添加，将先完成。其余设备将不会配置。</string>
+    <string name="btn_cancel_after_device">此设备完成后取消</string>
+    <string name="multi_prov_cancel_nothing_message">尚未配置任何设备。</string>
+    <string name="btn_cancel_provisioning">取消配置</string>
+    <string name="btn_cancel_all">全部取消</string>
+    <string name="btn_continue">继续</string>
+
 </resources>

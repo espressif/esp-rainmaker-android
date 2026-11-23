@@ -24,6 +24,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -31,8 +32,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.espressif.AppConstants;
 import com.espressif.provisioning.DeviceConnectionEvent;
 import com.espressif.provisioning.ESPConstants;
+import com.espressif.provisioning.ESPDevice;
 import com.espressif.provisioning.ESPProvisionManager;
 import com.espressif.rainmaker.R;
+import com.espressif.ui.multiprovision.EspBleProvisioningPort;
 import com.espressif.utils.BackNavigation;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.card.MaterialCardView;
@@ -51,6 +54,13 @@ public class WiFiConfigActivity extends AppCompatActivity {
     private EditText etSsid, etPassword;
     private ESPProvisionManager provisionManager;
 
+    /*
+     * True if the user is choosing the network for a multi-device run. This screen then returns
+     * the network and does not start provisioning.
+     */
+    private boolean isMultiDeviceFlow;
+    private boolean isSourceDisconnected;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +73,13 @@ public class WiFiConfigActivity extends AppCompatActivity {
         });
 
         provisionManager = ESPProvisionManager.getInstance(getApplicationContext());
+        isMultiDeviceFlow = getIntent().getBooleanExtra(AppConstants.KEY_MULTI_DEVICE_PROVISIONING, false);
+        if (isMultiDeviceFlow && provisionManager.getEspDevice() == null) {
+            // The screen was restored after the app's process had been killed, so the
+            // multi-device run that needed the network is gone.
+            finish();
+            return;
+        }
         initViews();
         EventBus.getDefault().register(this);
     }
@@ -81,8 +98,17 @@ public class WiFiConfigActivity extends AppCompatActivity {
         switch (event.getEventType()) {
 
             case ESPConstants.EVENT_DEVICE_DISCONNECTED:
-                if (!isFinishing()) {
+                if (isMultiDeviceFlow) {
+                    onMultiDeviceSourceDisconnected();
+                } else if (!isFinishing()) {
                     showAlertForDeviceDisconnected();
+                }
+                break;
+
+            case ESPConstants.EVENT_DEVICE_CONNECTION_FAILED:
+                // A drop with status 133 or 257 arrives as this event, not as DISCONNECTED.
+                if (isMultiDeviceFlow) {
+                    onMultiDeviceSourceDisconnected();
                 }
                 break;
         }
@@ -129,6 +155,11 @@ public class WiFiConfigActivity extends AppCompatActivity {
         String deviceName = provisionManager.getEspDevice().getDeviceName();
         if (!TextUtils.isEmpty(deviceName)) {
             String msg = String.format(getString(R.string.setup_instructions), deviceName);
+            int multiDeviceCount = getIntent().getIntExtra(AppConstants.KEY_MULTI_DEVICE_COUNT, 0);
+            if (isMultiDeviceFlow && multiDeviceCount > 0) {
+                msg = msg + "\n\n" + getResources().getQuantityString(
+                        R.plurals.multi_prov_wifi_hint, multiDeviceCount, multiDeviceCount);
+            }
             TextView tvInstructionMsg = findViewById(R.id.setup_instructions_view);
             tvInstructionMsg.setText(msg);
         }
@@ -157,6 +188,15 @@ public class WiFiConfigActivity extends AppCompatActivity {
 
     private void goToProvisionActivity(String ssid, String password) {
 
+        if (isMultiDeviceFlow) {
+            // MultiDeviceProvisionActivity provisions every selected device with this network.
+            Intent result = new Intent();
+            result.putExtra(AppConstants.KEY_SSID, ssid);
+            result.putExtra(AppConstants.KEY_PASSWORD, password);
+            setResult(RESULT_OK, result);
+            finish();
+            return;
+        }
         finish();
         Intent provisionIntent = new Intent(getApplicationContext(), ProvisionActivity.class);
         provisionIntent.putExtras(getIntent());
@@ -173,6 +213,25 @@ public class WiFiConfigActivity extends AppCompatActivity {
             btnNext.setEnabled(false);
             btnNext.setAlpha(0.5f);
         }
+    }
+
+    /**
+     * Multi-device run: the device disconnected while the user was entering the Wi-Fi details.
+     * The disconnect event does not say which device it is for, and other Bluetooth connections
+     * in the app send it too, so first check that this device is really disconnected.
+     * <p>
+     * Unlike the single-device flow, this screen stays open and only shows a message: the user can
+     * still finish, and the run connects the device again before setting it up.
+     */
+    private void onMultiDeviceSourceDisconnected() {
+        ESPDevice espDevice = provisionManager.getEspDevice();
+        if (isSourceDisconnected || espDevice == null
+                || EspBleProvisioningPort.isGattConnected(getApplicationContext(), espDevice.getBluetoothDevice())) {
+            return;
+        }
+        isSourceDisconnected = true;
+        Toast.makeText(this, getString(R.string.multi_prov_source_disconnected,
+                getIntent().getStringExtra(AppConstants.KEY_DEVICE_NAME)), Toast.LENGTH_LONG).show();
     }
 
     private void showAlertForDeviceDisconnected() {

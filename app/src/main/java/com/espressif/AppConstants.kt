@@ -579,6 +579,12 @@ class AppConstants {
         const val KEY_IS_CAMERA_CLAIM = "is_camera_claim"
         const val KEY_BLE_LOCAL_CTRL = "ble_local_ctrl"
 
+        // Extras for the Wi-Fi screens in a multi-device run. With KEY_MULTI_DEVICE_PROVISIONING,
+        // the screen returns the chosen network as its result and does not start provisioning.
+        // KEY_MULTI_DEVICE_COUNT is the number of selected devices.
+        const val KEY_MULTI_DEVICE_PROVISIONING = "multi_device_provisioning"
+        const val KEY_MULTI_DEVICE_COUNT = "multi_device_count"
+
         const val CERT_BEGIN = "-----BEGIN CERTIFICATE REQUEST-----"
         const val CERT_END = "-----END CERTIFICATE REQUEST-----"
 

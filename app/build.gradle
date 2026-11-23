@@ -101,8 +101,8 @@ android {
         applicationId "com.espressif.rainmaker"
         minSdkVersion 27
         targetSdkVersion 36
-        versionCode 229
-        versionName "3.19.2 - ${getGitHash()}"
+        versionCode 230
+        versionName "3.20.0 - ${getGitHash()}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "GitHash", "\"${getGitHash()}\""
@@ -406,8 +406,10 @@ dependencies {
     implementation libs.jsoup
 
     testImplementation libs.junit
+    testImplementation libs.kotlinx.coroutines.test
     androidTestImplementation libs.runner
     androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.androidx.test.ext.junit
 
     // Room dependencies
     def room_version = "2.5.2"

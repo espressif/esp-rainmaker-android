@@ -31,6 +31,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.widget.ContentLoadingProgressBar;
 
 import com.espressif.AppConstants;
+import com.espressif.AppConstants.Companion.UpdateEventType;
 import com.espressif.ui.Utils;
 import com.espressif.EspApplication;
 import com.espressif.cloudapi.ApiManager;
@@ -208,6 +209,17 @@ public class ProvisionActivity extends AppCompatActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(UpdateEvent event) {
         Log.d(TAG, "ON UPDATE EVENT RECEIVED : " + event.getEventType());
+
+        // The result of an add-node request contains its node id. Ignore results for other nodes,
+        // for example for a request that is still pending from an earlier multi-device run.
+        Bundle eventData = event.getData();
+        String eventNodeId = eventData != null ? eventData.getString(AppConstants.KEY_NODE_ID) : null;
+        if (eventNodeId != null && !eventNodeId.equals(receivedNodeId)
+                && (event.getEventType() == UpdateEventType.EVENT_DEVICE_ADDED
+                || event.getEventType() == UpdateEventType.EVENT_ADD_DEVICE_TIME_OUT)) {
+            Log.d(TAG, "Ignoring add-node result for another node: " + eventNodeId);
+            return;
+        }
 
         switch (event.getEventType()) {
 

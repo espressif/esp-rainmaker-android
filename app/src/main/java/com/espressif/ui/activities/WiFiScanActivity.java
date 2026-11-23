@@ -29,6 +29,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -52,6 +53,7 @@ import androidx.core.app.ActivityCompat;
 import com.espressif.AppConstants;
 import com.espressif.provisioning.DeviceConnectionEvent;
 import com.espressif.provisioning.ESPConstants;
+import com.espressif.provisioning.ESPDevice;
 import com.espressif.provisioning.ESPProvisionManager;
 import com.espressif.provisioning.WiFiAccessPoint;
 import com.espressif.provisioning.listeners.WiFiScanListener;
@@ -59,6 +61,7 @@ import com.espressif.rainmaker.BuildConfig;
 import com.espressif.rainmaker.R;
 import com.espressif.rainmaker.databinding.ActivityWifiScanListBinding;
 import com.espressif.ui.adapters.WiFiListAdapter;
+import com.espressif.ui.multiprovision.EspBleProvisioningPort;
 import com.espressif.utils.BackNavigation;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.card.MaterialCardView;
@@ -75,6 +78,8 @@ public class WiFiScanActivity extends AppCompatActivity {
     private static final String TAG = WiFiScanActivity.class.getSimpleName();
 
     private static final int REQUEST_ACCESS_FINE_LOCATION = 1;
+    /* How long a new scan waits for an earlier scan that the device has not answered yet. */
+    private static final long EARLIER_SCAN_WAIT_MS = 15000;
 
     private ActivityWifiScanListBinding binding;
 
@@ -92,6 +97,14 @@ public class WiFiScanActivity extends AppCompatActivity {
     private String previousNetwork;
     private WiFiAccessPoint selectedWiFi;
 
+    /*
+     * True if the user is choosing the network for a multi-device run. This screen then returns
+     * the network and does not start provisioning.
+     */
+    private boolean isMultiDeviceFlow;
+    /* True once the device that scans for networks has disconnected. It can no longer scan. */
+    private boolean isSourceDisconnected;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -108,6 +121,13 @@ public class WiFiScanActivity extends AppCompatActivity {
         provisionManager = ESPProvisionManager.getInstance(getApplicationContext());
         shouldSavePassword = getSharedPreferences(AppConstants.ESP_PREFERENCES, Context.MODE_PRIVATE)
                 .getBoolean(AppConstants.KEY_SHOULD_SAVE_PWD, true);
+        isMultiDeviceFlow = getIntent().getBooleanExtra(AppConstants.KEY_MULTI_DEVICE_PROVISIONING, false);
+        if (isMultiDeviceFlow && provisionManager.getEspDevice() == null) {
+            // The screen was restored after the app's process had been killed, so the
+            // multi-device run that needed the network is gone.
+            finish();
+            return;
+        }
 
         sharedPreferences = getSharedPreferences(AppConstants.PREF_FILE_WIFI_NETWORKS, Context.MODE_PRIVATE);
         handler = new Handler();
@@ -138,8 +158,17 @@ public class WiFiScanActivity extends AppCompatActivity {
         switch (event.getEventType()) {
 
             case ESPConstants.EVENT_DEVICE_DISCONNECTED:
-                if (!isFinishing()) {
+                if (isMultiDeviceFlow) {
+                    onMultiDeviceSourceDisconnected();
+                } else if (!isFinishing()) {
                     showAlertForDeviceDisconnected();
+                }
+                break;
+
+            case ESPConstants.EVENT_DEVICE_CONNECTION_FAILED:
+                // A drop with status 133 or 257 arrives as this event, not as DISCONNECTED.
+                if (isMultiDeviceFlow) {
+                    onMultiDeviceSourceDisconnected();
                 }
                 break;
         }
@@ -162,6 +191,13 @@ public class WiFiScanActivity extends AppCompatActivity {
         });
 
         binding.cbSavePwd.setChecked(shouldSavePassword);
+
+        int multiDeviceCount = getIntent().getIntExtra(AppConstants.KEY_MULTI_DEVICE_COUNT, 0);
+        if (isMultiDeviceFlow && multiDeviceCount > 0) {
+            binding.tvMultiDeviceHint.setText(getResources().getQuantityString(
+                    R.plurals.multi_prov_wifi_hint, multiDeviceCount, multiDeviceCount));
+            binding.tvMultiDeviceHint.setVisibility(View.VISIBLE);
+        }
 
         WiFiAccessPoint dummyAP = new WiFiAccessPoint();
         dummyAP.setWifiName(getString(R.string.select_network));
@@ -268,6 +304,20 @@ public class WiFiScanActivity extends AppCompatActivity {
 
     private void startScan() {
 
+        if (isMultiDeviceFlow && !isSourceDisconnected) {
+            // The device may have disconnected before this screen opened. It would never answer a
+            // scan request, and the request would keep the library's lock forever. So check the
+            // connection first.
+            onMultiDeviceSourceDisconnected();
+            if (isSourceDisconnected) {
+                return;
+            }
+        }
+        if (isSourceDisconnected) {
+            // The device is disconnected and cannot scan. Keep the networks already listed.
+            Toast.makeText(this, deviceDisconnectedMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
         updateProgressAndScanBtn(true);
         if (BuildConfig.WIFI_SCAN_SRC.equals(AppConstants.WIFI_SCAN_FROM_DEVICE)) {
             showLoading();
@@ -307,6 +357,14 @@ public class WiFiScanActivity extends AppCompatActivity {
 
     private void startWifiScanUsingDevice() {
 
+        final ESPDevice espDevice = provisionManager.getEspDevice();
+        if (EspBleProvisioningPort.isScanning(espDevice)) {
+            // A Wi-Fi screen was closed before the device had answered its scan. A second request
+            // now would block the main thread until that answer comes, and it could break the
+            // encryption of the session. So wait for the earlier scan.
+            waitForEarlierScan(espDevice, SystemClock.uptimeMillis() + EARLIER_SCAN_WAIT_MS);
+            return;
+        }
         Log.d(TAG, "Start Wi-Fi Scan");
         wifiAPList.clear();
         WiFiAccessPoint selectNw = new WiFiAccessPoint();
@@ -314,10 +372,12 @@ public class WiFiScanActivity extends AppCompatActivity {
         wifiAPList.add(selectNw);
         handler.postDelayed(stopScanningTask, 15000);
 
-        provisionManager.getEspDevice().scanNetworks(new WiFiScanListener() {
+        EspBleProvisioningPort.scanStarted(espDevice);
+        espDevice.scanNetworks(new WiFiScanListener() {
 
             @Override
             public void onWifiListReceived(final ArrayList<WiFiAccessPoint> wifiList) {
+                EspBleProvisioningPort.scanEnded(espDevice);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -330,6 +390,7 @@ public class WiFiScanActivity extends AppCompatActivity {
             @Override
             public void onWiFiScanFailed(Exception e) {
 
+                EspBleProvisioningPort.scanEnded(espDevice);
                 Log.e(TAG, "onWiFiScanFailed");
                 e.printStackTrace();
                 runOnUiThread(new Runnable() {
@@ -499,6 +560,15 @@ public class WiFiScanActivity extends AppCompatActivity {
     }
 
     private void goToProvisionActivity(String networkName, String password) {
+        if (isMultiDeviceFlow) {
+            // MultiDeviceProvisionActivity provisions every selected device with this network.
+            Intent result = new Intent();
+            result.putExtra(AppConstants.KEY_SSID, networkName);
+            result.putExtra(AppConstants.KEY_PASSWORD, password);
+            setResult(RESULT_OK, result);
+            finish();
+            return;
+        }
         finish();
         Intent provisionIntent = new Intent(getApplicationContext(), ProvisionActivity.class);
         provisionIntent.putExtras(getIntent());
@@ -534,6 +604,54 @@ public class WiFiScanActivity extends AppCompatActivity {
         } else {
             binding.btnRescan.textBtn.setText(R.string.btn_scan_again);
         }
+    }
+
+    /**
+     * Multi-device run: the device disconnected while the user was choosing the network. The
+     * disconnect event does not say which device it is for, and other Bluetooth connections in
+     * the app send it too, so first check that this device is really disconnected.
+     * <p>
+     * Unlike the single-device flow, this screen stays open with the networks already found and
+     * only shows a message: the run connects the device again before setting it up.
+     */
+    private void onMultiDeviceSourceDisconnected() {
+        ESPDevice espDevice = provisionManager.getEspDevice();
+        if (isSourceDisconnected || espDevice == null
+                || EspBleProvisioningPort.isGattConnected(getApplicationContext(), espDevice.getBluetoothDevice())) {
+            return;
+        }
+        isSourceDisconnected = true;
+        handler.removeCallbacks(stopScanningTask);
+        hideLoading();
+        updateProgressAndScanBtn(false);
+        Toast.makeText(this, deviceDisconnectedMessage(), Toast.LENGTH_LONG).show();
+    }
+
+    /*
+     * Waits until the device has answered the earlier scan, and then starts the scan of this
+     * screen. Gives up at the time giveUpAt.
+     */
+    private void waitForEarlierScan(ESPDevice espDevice, long giveUpAt) {
+        handler.postDelayed(() -> {
+            if (isFinishing()) {
+                return;
+            }
+            if (!EspBleProvisioningPort.isScanning(espDevice)) {
+                startWifiScanUsingDevice();
+            } else if (SystemClock.uptimeMillis() >= giveUpAt) {
+                hideLoading();
+                updateProgressAndScanBtn(false);
+                Toast.makeText(this, "Failed to get Wi-Fi scan list", Toast.LENGTH_LONG).show();
+            } else {
+                waitForEarlierScan(espDevice, giveUpAt);
+            }
+        }, 300);
+    }
+
+    /* The message that the device has disconnected and that it will be connected again. */
+    private String deviceDisconnectedMessage() {
+        return getString(R.string.multi_prov_source_disconnected,
+                getIntent().getStringExtra(AppConstants.KEY_DEVICE_NAME));
     }
 
     private void showAlertForDeviceDisconnected() {

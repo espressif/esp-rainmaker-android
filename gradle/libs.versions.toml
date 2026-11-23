@@ -70,6 +70,7 @@ jpush = "5.4.2"
 junit = "4.13.2"
 runner = "1.7.0"
 espressoCore = "3.7.0"
+androidxTestExtJunit = "1.2.1"
 
 
 [libraries]
@@ -107,6 +108,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesAndroid" }
 kotlinx-coroutines-jdk8 = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-jdk8", version.ref = "kotlinxCoroutinesAndroid" }
 kotlinx-coroutines-rx2 = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-rx2", version.ref = "kotlinxCoroutinesAndroid" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesAndroid" }
 
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
@@ -168,6 +170,7 @@ jpush = { group = "cn.jiguang.sdk", name = "jpush", version.ref = "jpush" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 
 [plugins]
 #android-application = { id = "com.android.application", version.ref = "agp" }
