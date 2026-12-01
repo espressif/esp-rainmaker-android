@@ -334,6 +334,12 @@ public class ProofOfPossessionActivity extends AppCompatActivity {
                     || (deviceCaps != null && deviceCaps.contains(AppConstants.CAPABILITY_CHALLENGE_RESP));
 
             if (hasLocalCtrl && hasChResp) {
+                // BLE local control needs a BLE connection. Since challenge-response also runs over
+                // SoftAP, a SoftAP device must not be offered "skip Wi-Fi provisioning" here, or it
+                // would never receive Wi-Fi credentials. Matches AddDeviceActivity.
+                if (provisionManager.getEspDevice().getTransportType() != ESPConstants.TransportType.TRANSPORT_BLE) {
+                    return false;
+                }
                 if (!Utils.hasNetworkProvisioningCapability(deviceCaps)) {
                     // BLE-only device: its firmware offers no Wi-Fi or Thread provisioning,
                     // so there is nothing to skip and nothing to ask about.

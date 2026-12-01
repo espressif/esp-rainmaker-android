@@ -95,8 +95,12 @@ public class ApiClient {
             SSLContext sslContext = SSLContext.getInstance("TLS");
             sslContext.init(null, tmf.getTrustManagers(), null);
 
+            // During SoftAP provisioning the app process is bound to the device's Wi-Fi, which has
+            // no internet. The router sends cloud requests over another network in that case.
+            CloudNetworkRouter cloudNetworkRouter = new CloudNetworkRouter(context);
+
             // creating an OkHttpClient that uses our SSLSocketFactory
-            okHttpClient = new OkHttpClient.Builder()
+            okHttpClient = cloudNetworkRouter.applyTo(new OkHttpClient.Builder())
                     .authenticator(authAuthenticator)
                     .sslSocketFactory(sslContext.getSocketFactory(), systemDefaultTrustManager())
                     .connectTimeout(15, TimeUnit.SECONDS)

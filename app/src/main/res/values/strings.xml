@@ -654,6 +654,7 @@
     <string name="confirming_node_association">Confirming Node Association</string>
     <string name="error_node_association">Node Association Failed</string>
     <string name="error_node_association_msg">Failed to verify node association. Please reset your device and try again.</string>
+    <string name="error_no_internet_on_device_wifi">Could not reach the cloud while connected to the device\'s Wi-Fi. Turn on mobile data, or connect the phone to another network with internet, and try again.</string>
     <string name="error_wifi_connection_failed">Failed to confirm WiFi connection. Please check if your device is connected to the network successfully.</string>
 
     <!-- BLE Local Control -->

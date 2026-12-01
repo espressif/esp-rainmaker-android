@@ -101,8 +101,8 @@ android {
         applicationId "com.espressif.rainmaker"
         minSdkVersion 27
         targetSdkVersion 36
-        versionCode 228
-        versionName "3.19.1 - ${getGitHash()}"
+        versionCode 229
+        versionName "3.19.2 - ${getGitHash()}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "GitHash", "\"${getGitHash()}\""
