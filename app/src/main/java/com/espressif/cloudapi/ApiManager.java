@@ -2447,6 +2447,10 @@ public class ApiManager {
                             JSONObject jsonObject = new JSONObject(jsonResponse);
                             String reqId = jsonObject.optString(AppConstants.KEY_REQ_ID);
                             requestIds.put(nodeId, reqId);
+                            // One polling task checks all pending requests. Remove it before
+                            // posting it again. Otherwise every added node would start one more
+                            // copy, and each request would be checked several times.
+                            handler.removeCallbacks(getUserNodeMappingStatusTask);
                             handler.post(getUserNodeMappingStatusTask);
                             Bundle data = new Bundle();
                             data.putString(AppConstants.KEY_REQ_ID, reqId);
@@ -3037,19 +3041,25 @@ public class ApiManager {
                             JSONObject jsonObject = new JSONObject(jsonResponse);
                             String reqStatus = jsonObject.optString(AppConstants.KEY_REQ_STATUS);
 
+                            // Send the node id with the event, so listeners can tell which node
+                            // was added or timed out: in a multi-device run, several nodes can be
+                            // waiting at the same time.
+                            Bundle eventData = new Bundle();
+                            eventData.putString(AppConstants.KEY_NODE_ID, nodeId);
+
                             if (!TextUtils.isEmpty(reqStatus) && reqStatus.equals(AppConstants.KEY_REQ_CONFIRMED)) {
 
                                 requestIds.remove(nodeId);
 
                                 // Send event for update UI
-                                EventBus.getDefault().post(new UpdateEvent(UpdateEventType.EVENT_DEVICE_ADDED));
+                                EventBus.getDefault().post(new UpdateEvent(UpdateEventType.EVENT_DEVICE_ADDED, eventData));
 
                             } else if (!TextUtils.isEmpty(reqStatus) && reqStatus.equals(AppConstants.KEY_REQ_TIMEDOUT)) {
 
                                 requestIds.remove(nodeId);
 
                                 // Send event for update UI
-                                EventBus.getDefault().post(new UpdateEvent(UpdateEventType.EVENT_ADD_DEVICE_TIME_OUT));
+                                EventBus.getDefault().post(new UpdateEvent(UpdateEventType.EVENT_ADD_DEVICE_TIME_OUT, eventData));
                             }
 
                         } catch (IOException e) {

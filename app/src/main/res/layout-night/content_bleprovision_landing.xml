@@ -80,31 +80,57 @@
     <RelativeLayout
         android:id="@+id/devices_layout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/layout_bottom_action"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bluetooth_status_message">
 
-        <TextView
-            android:id="@+id/title_devices"
-            android:layout_width="wrap_content"
+        <!-- As tall as "Select all" even while that is hidden, so the list does not move. -->
+        <LinearLayout
+            android:id="@+id/layout_devices_header"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
-            android:paddingStart="@dimen/margin_18"
-            android:paddingEnd="@dimen/margin_18"
-            android:paddingBottom="@dimen/margin_10"
-            android:text="@string/devices_title"
-            android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-            android:textColor="@color/colorPrimaryDark"
-            android:textSize="18sp" />
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/title_devices"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingStart="@dimen/margin_18"
+                android:paddingEnd="@dimen/margin_18"
+                android:text="@string/devices_title"
+                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textColor="@color/colorPrimaryDark"
+                android:textSize="18sp" />
+
+            <!-- Selects all listed devices. Changes to "Deselect all" when all are selected. -->
+            <TextView
+                android:id="@+id/btn_select_all"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingStart="@dimen/margin_16"
+                android:paddingEnd="@dimen/margin_16"
+                android:text="@string/btn_select_all"
+                android:textColor="@color/colorPrimary"
+                android:textSize="18sp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_device_list"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/title_devices"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_devices_header"
             android:scrollbars="vertical" />
 
     </RelativeLayout>
@@ -120,14 +146,45 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <include
-        android:id="@+id/btn_scan"
-        layout="@layout/button"
+    <!-- Shows only Rescan, or Rescan next to "Provision N devices" while devices are selected.
+         Both have the same height, so the list does not move when a device is selected. -->
+    <FrameLayout
+        android:id="@+id/layout_bottom_action"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/margin_32"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
+
+        <include
+            android:id="@+id/btn_scan"
+            layout="@layout/button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/layout_selected_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/btn_rescan_selected"
+                layout="@layout/btn_add_device"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/margin_24" />
+
+            <include
+                android:id="@+id/btn_provision_selected"
+                layout="@layout/button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

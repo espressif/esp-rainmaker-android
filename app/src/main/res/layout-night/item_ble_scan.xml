@@ -1,27 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/color_background">
+    android:background="@color/color_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <!-- TalkBack reads the whole row as a checkbox, so it skips this view. -->
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cb_select_device"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:layout_marginStart="@dimen/margin_10" />
 
     <TextView
         android:id="@+id/tv_ble_device_name"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginStart="10dp"
-        android:padding="15dp"
+        android:layout_weight="1"
+        android:paddingStart="5dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="15dp"
+        android:paddingBottom="15dp"
         android:textColor="@color/colorPrimaryDark"
         android:textSize="18sp" />
 
+    <!-- Sets up only this device, with the single-device flow. -->
     <ImageView
         android:id="@+id/iv_arrow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
         android:padding="@dimen/margin_16"
+        android:scaleType="center"
         android:src="@drawable/ic_side_arrow" />
 
-</RelativeLayout>
+</LinearLayout>
